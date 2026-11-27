@@ -1,0 +1,10 @@
+# Servidor web y rutas. Instala automáticamente Werkzeug y sus demás componentes.
+Flask==3.1.3
+# Comunicación con MySQL usando consultas SQL; no usamos un ORM.
+PyMySQL==1.2.3
+# Compatibilidad con contraseñas de cuentas antiguas.
+bcrypt==5.0.0
+# Comprueba el tipo de las evidencias por su contenido, no solo por la extensión.
+filetype==1.2.0
+# Datos de zonas horarias para America/Mexico_City, especialmente en Windows.
+tzdata==2026.5

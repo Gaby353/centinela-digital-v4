@@ -1,0 +1,50 @@
+[
+  {
+    "id": "policia-chimalhuacan",
+    "name": "Seguridad Ciudadana y Tránsito Municipal de Chimalhuacán",
+    "municipality": "Chimalhuacán",
+    "address": "Calle Oyamel, manzana 062, Tlatel Xochitenco, C.P. 56366, Chimalhuacán, Estado de México.",
+    "service": "Policía municipal y seguridad ciudadana.",
+    "source": "https://alertadegenero.edomex.gob.mx/sites/alertadegenero.edomex.gob.mx/files/files/CHIMALHUACAN_opt.pdf"
+  },
+  {
+    "id": "fiscalia-chimalhuacan",
+    "name": "Ministerio Público especializado de Chimalhuacán",
+    "municipality": "Chimalhuacán",
+    "address": "Av. Nezahualcóyotl 4, Santa María Nativitas, C.P. 56330, Chimalhuacán, Estado de México.",
+    "service": "Agencia especializada en violencia familiar, sexual y de género (FGJEM).",
+    "source": "https://www.fiscaliaedomex.gob.mx/odisea-y-alerta-amber/directorio-de-agencias/"
+  },
+  {
+    "id": "seguridad-estatal",
+    "name": "Secretaría de Seguridad del Estado de México",
+    "municipality": "Toluca",
+    "address": "Boulevard Miguel Alemán Valdés No. 175, San Pedro Totoltepec, Toluca, Estado de México.",
+    "service": "Sede de la Secretaría de Seguridad estatal.",
+    "source": "https://sseguridad.edomex.gob.mx/contacta"
+  },
+  {
+    "id": "fiscalia-toluca",
+    "name": "Fiscalía General de Justicia del Estado de México",
+    "municipality": "Toluca",
+    "address": "José María Morelos Oriente 1300, colonia San Sebastián, Toluca, Estado de México.",
+    "service": "Sede de la Fiscalía General de Justicia estatal.",
+    "source": "https://www.fiscaliaedomex.gob.mx/acerca-de-la-fgjem/contacto/"
+  },
+  {
+    "id": "fiscalia-texcoco",
+    "name": "Ministerio Público especializado de Texcoco",
+    "municipality": "Texcoco",
+    "address": "Calle Tenería, manzana 011, La Conchita, C.P. 56170, Texcoco, Estado de México.",
+    "service": "Agencia especializada en violencia familiar, sexual y de género (FGJEM).",
+    "source": "https://www.fiscaliaedomex.gob.mx/odisea-y-alerta-amber/directorio-de-agencias/"
+  },
+  {
+    "id": "justicia-ecatepec",
+    "name": "Centro de Justicia para las Mujeres de Ecatepec",
+    "municipality": "Ecatepec de Morelos",
+    "address": "Calle Noche Buena, colonia Chula Vista, C.P. 55030, Ecatepec de Morelos, Estado de México.",
+    "service": "Atención especializada de la Fiscalía para mujeres.",
+    "source": "https://www.fiscaliaedomex.gob.mx/odisea-y-alerta-amber/directorio-de-agencias/"
+  }
+]

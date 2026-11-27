@@ -1,0 +1,98 @@
+{
+  "instituciones": [
+    {
+      "id": 1,
+      "name": "Emergencias",
+      "phone": "911",
+      "region": "Nacional",
+      "service": "Peligro inmediato o emergencia.",
+      "source_url": "https://chimalhuacan.gob.mx/2026/02/24/policia-de-chimalhuacan-desarticula-presunta-celula-dedicada-a-la-trata-de-personas-2/",
+      "verified_at": "2026-11-01",
+      "active": 1
+    },
+    {
+      "id": 2,
+      "name": "Línea Sin Violencia",
+      "phone": "800 108 4053",
+      "region": "Estado de México",
+      "service": "Orientación psicológica y jurídica para mujeres en situación de violencia.",
+      "source_url": "https://edomex.gob.mx/dia-eliminacion-violencia-mujer",
+      "verified_at": "2026-11-01",
+      "active": 1
+    },
+    {
+      "id": 3,
+      "name": "Policía de Chimalhuacán · línea 1",
+      "phone": "55 9315 2454",
+      "region": "Chimalhuacán",
+      "service": "Seguridad Ciudadana y Tránsito Municipal.",
+      "source_url": "https://chimalhuacan.gob.mx/2026/02/24/policia-de-chimalhuacan-desarticula-presunta-celula-dedicada-a-la-trata-de-personas-2/",
+      "verified_at": "2026-11-01",
+      "active": 1
+    },
+    {
+      "id": 4,
+      "name": "Policía de Chimalhuacán · línea 2",
+      "phone": "55 9315 2455",
+      "region": "Chimalhuacán",
+      "service": "Segunda línea de atención de la policía municipal.",
+      "source_url": "https://chimalhuacan.gob.mx/2026/02/24/policia-de-chimalhuacan-desarticula-presunta-celula-dedicada-a-la-trata-de-personas-2/",
+      "verified_at": "2026-11-01",
+      "active": 1
+    },
+    {
+      "id": 5,
+      "name": "Denuncia anónima",
+      "phone": "089",
+      "region": "Estado de México",
+      "service": "Reporte telefónico anónimo de hechos delictivos.",
+      "source_url": "https://chimalhuacan.gob.mx/2026/02/24/policia-de-chimalhuacan-desarticula-presunta-celula-dedicada-a-la-trata-de-personas-2/",
+      "verified_at": "2026-11-01",
+      "active": 1
+    }
+  ],
+  "contenidos": [
+    {
+      "id": 1,
+      "title": "Física",
+      "description": "Golpes, empujones o acciones que causan daño corporal.",
+      "source_url": "https://www.imss.gob.mx/node/95710",
+      "active": 1
+    },
+    {
+      "id": 2,
+      "title": "Psicológica",
+      "description": "Amenazas, humillación, aislamiento o control que afectan tu bienestar.",
+      "source_url": "https://www.imss.gob.mx/node/95710",
+      "active": 1
+    },
+    {
+      "id": 3,
+      "title": "Sexual",
+      "description": "Actos de naturaleza sexual sin consentimiento o mediante presión.",
+      "source_url": "https://www.imss.gob.mx/node/95710",
+      "active": 1
+    },
+    {
+      "id": 4,
+      "title": "Económica",
+      "description": "Control del dinero o de los ingresos que limita tu autonomía.",
+      "source_url": "https://www.imss.gob.mx/node/95710",
+      "active": 1
+    },
+    {
+      "id": 5,
+      "title": "Patrimonial",
+      "description": "Retención o destrucción de documentos, bienes o pertenencias.",
+      "source_url": "https://www.imss.gob.mx/node/95710",
+      "active": 1
+    },
+    {
+      "id": 6,
+      "title": "Digital",
+      "description": "Acoso, amenazas o difusión de contenido íntimo sin consentimiento mediante tecnologías.",
+      "source_url": "https://mujer.cuernavaca.gob.mx/identifica-los-tipos-de-violencia/",
+      "active": 1
+    }
+  ]
+}

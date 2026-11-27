@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <!-- El viewport hace que las reglas móviles usen el ancho real del dispositivo. -->
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#375187" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Reporta una situación de violencia sin crear una cuenta. Encuentra orientación y recursos de apoyo en Chimalhuacán y el Estado de México."
+    />
+    <title>Centinela Digital · Tu voz merece ser escuchada</title>
+    <link rel="icon" href="static/images/centinela-digital.jpg" />
+    <link rel="stylesheet" href="static/css/app.css?v=20261124-contrast" />
+    <!-- type=module habilita import/export y ejecuta el archivo tras analizar el HTML; app.js inicia la interfaz. -->
+    <script type="module" src="static/js/app.js"></script>
+  </head>
+  <body>
+    <!-- Permite saltar al contenido usando teclado sin recorrer toda la navegación. -->
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <div class="safety-bar">
+      <span>Si hay peligro inmediato, llama al <a href="tel:911">911</a>.</span
+      ><button id="quick-exit">Salir rápido ↗</button>
+    </div>
+    <header class="header">
+      <a class="brand" href="#inicio" aria-label="Centinela Digital, inicio"
+        ><img src="static/images/centinela-digital.jpg" alt="Centinela Digital"
+      /></a>
+    <!-- JavaScript llena el menú según la sesión; Flask comprueba por separado los permisos. -->
+      <nav id="nav" aria-label="Navegación principal"></nav>
+    </header>
+    <div id="connection" role="status"></div>
+    <!-- Las vistas se insertan aquí. tabindex=-1 permite enfocar el contenido al cambiar de pantalla. -->
+    <main id="main" tabindex="-1"></main>
+    <footer>
+      <div>
+        <b>Centinela Digital</b>
+        <p>Escuchar. Orientar. Acompañar.</p>
+        <small
+          >Proyecto académico. No es un servicio de emergencias ni una denuncia
+          oficial.</small
+        >
+      </div>
+      <nav aria-label="Enlaces de ayuda">
+        <a href="#materiales">Material de apoyo</a>
+        <a href="#privacidad">Privacidad</a
+        ><a href="#accesibilidad">Accesibilidad</a><a href="#ayuda">Ayuda</a
+        ><a href="#admin-login">Administración</a>
+      </nav>
+    </footer>
+    <!-- aria-live=polite comunica avisos a lectores de pantalla sin interrumpir inmediatamente su lectura. -->
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
