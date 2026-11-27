@@ -8,3 +8,5 @@ bcrypt==5.0.0
 filetype==1.2.0
 # Datos de zonas horarias para America/Mexico_City, especialmente en Windows.
 tzdata==2026.5
+psycopg[binary]>=3.2,<4
+gunicorn>=23,<27

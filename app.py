@@ -142,7 +142,7 @@ def create_app(test_config=None):
         """Registra el fallo en terminal sin mostrar detalles internos al visitante."""
         app.logger.exception("Error al procesar la solicitud")
         return {
-            "error": "No se pudo completar la operación. Comprueba MySQL y la instalación de la base."
+            "error": "No se pudo completar la operación. Comprueba la conexión y la instalación de la base."
         }, 500
 
     @app.get("/")

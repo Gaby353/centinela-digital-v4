@@ -5,15 +5,20 @@ import getpass
 import json
 import os
 import re
+import psycopg
 import pymysql
+from psycopg import sql as pg_sql
 from server.passwords import hash_password
 from app import create_app, ROOT
-from server.database import query
+from server.database import postgres_enabled, query
 from server.security import valid_email
 
 
 def initialize():
     """Crea tablas faltantes y catálogos; conserva los registros existentes."""
+    if postgres_enabled():
+        initialize_postgres()
+        return
     name = os.getenv("DB_NAME", "centinela_digital_v4")
     # Limita el nombre de base a letras, números y _ porque los identificadores SQL no aceptan parámetros como los valores.
     if not re.fullmatch(r"[a-zA-Z0-9_]+", name):
@@ -95,6 +100,42 @@ def initialize():
     connection.close()
     print("Base preparada:", name)
 
+
+def initialize_postgres():
+    """Prepara el esquema y los catálogos en la base indicada por DATABASE_URL."""
+    with psycopg.connect(os.environ["DATABASE_URL"], prepare_threshold=None) as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(4687114)")
+            cursor.execute((ROOT / "database/postgres.sql").read_text("utf8"))
+            catalogs = json.loads((ROOT / "database/catalogos.json").read_text("utf8"))
+            for table, rows in catalogs.items():
+                cursor.execute(pg_sql.SQL("SELECT EXISTS (SELECT 1 FROM {})").format(pg_sql.Identifier(table)))
+                if cursor.fetchone()[0]:
+                    continue
+                for row in rows:
+                    cursor.execute(
+                        pg_sql.SQL("INSERT INTO {} ({}) VALUES ({})").format(
+                            pg_sql.Identifier(table),
+                            pg_sql.SQL(",").join(map(pg_sql.Identifier, row)),
+                            pg_sql.SQL(",").join(pg_sql.Placeholder() for _ in row),
+                        ),
+                        list(row.values()),
+                    )
+                if any("id" in row for row in rows):
+                    cursor.execute(
+                        pg_sql.SQL("SELECT setval(pg_get_serial_sequence(%s, 'id'), MAX(id)) FROM {}")
+                        .format(pg_sql.Identifier(table)),
+                        [table],
+                    )
+            locations = json.loads((ROOT / "database/security-locations.json").read_text("utf8"))
+            for location in locations:
+                cursor.execute(
+                    "INSERT INTO instituciones(name,phone,region,service,source_url,verified_at,address,location_key) "
+                    "VALUES(%s,'',%s,%s,%s,'2026-11-24',%s,%s) ON CONFLICT (location_key) DO NOTHING",
+                    [location["name"], location["municipality"], location["service"],
+                     location["source"], location["address"], location["id"]],
+                )
+    print("Base PostgreSQL preparada.")
 
 def administrator():
     """Pide credenciales en terminal; la contraseña se oculta y solo se almacena su hash."""

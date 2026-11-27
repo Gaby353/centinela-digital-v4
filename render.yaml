@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: centinela-digital-v4
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: test -n "$DATABASE_URL" && python manage.py init-db && gunicorn --bind 0.0.0.0:$PORT app:app
+    healthCheckPath: /frontend/
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "1"

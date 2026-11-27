@@ -1,15 +1,49 @@
 """Conexión MySQL y consultas parametrizadas. Una conexión por solicitud."""
 
 import os
+import re
 from contextlib import contextmanager
+import psycopg
 import pymysql
+from psycopg.rows import dict_row
 from flask import g
+
+
+INTEGRITY_ERRORS = (pymysql.IntegrityError, psycopg.IntegrityError)
+
+
+def postgres_enabled():
+    return bool(os.getenv("DATABASE_URL"))
+
+
+def postgres_sql(sql):
+    sql = sql.replace("CURDATE()", "CURRENT_DATE")
+    sql = sql.replace(" LIKE ", " ILIKE ")
+    sql = sql.replace("?,?,?,?,NOW(),?)", "?,?,?,?,CAST(LOCALTIMESTAMP AS text),?)")
+    if sql.startswith("INSERT IGNORE INTO"):
+        return sql.replace("INSERT IGNORE INTO", "INSERT INTO", 1) + " ON CONFLICT DO NOTHING"
+    if " ON DUPLICATE KEY UPDATE " in sql:
+        statement, update = sql.split(" ON DUPLICATE KEY UPDATE ", 1)
+        table = statement.split()[2].split("(")[0]
+        key = {"usuarios": "email", "encuestas": "report_id", "borradores": "user_id",
+               "limites_acceso": "bucket"}[table]
+        if table == "limites_acceso":
+            update = ("attempts=CASE WHEN limites_acceso.window_start < ? THEN 1 ELSE limites_acceso.attempts+1 END,"
+                      "window_start=CASE WHEN limites_acceso.window_start < ? THEN EXCLUDED.window_start ELSE limites_acceso.window_start END")
+        update = re.sub(r"VALUES\((\w+)\)", r"EXCLUDED.\1", update)
+        return f"{statement} ON CONFLICT ({key}) DO UPDATE SET {update}"
+    if "LEFT JOIN instituciones" in sql and sql.endswith("FOR UPDATE"):
+        return sql + " OF u"
+    return sql
 
 
 def db():
     """Abre la base actualizada; nunca usa las bases anteriores por defecto."""
     # g es una memoria temporal de Flask para esta solicitud HTTP.
     # Reutilizar la conexión evita abrir una nueva por cada consulta SQL.
+    if "db" not in g and postgres_enabled():
+        g.db = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True, row_factory=dict_row, prepare_threshold=None,
+                               options="-c timezone=America/Mexico_City")
     if "db" not in g:
         g.db = pymysql.connect(
             host=os.getenv("DB_HOST", "127.0.0.1"),
@@ -37,11 +71,21 @@ def query(sql, args=(), one=False, write=False):
     Ejemplo: query('SELECT * FROM usuarios WHERE id=?', [3], one=True).
     """
     # Un cursor envía consultas y recibe filas. with lo cierra al salir del bloque.
+    postgres = postgres_enabled()
+    if postgres:
+        sql = postgres_sql(sql)
+    returns_id = postgres and write and sql.startswith((
+        "INSERT INTO usuarios(", "INSERT INTO solicitudes(", "INSERT INTO instituciones("
+    ))
+    if returns_id:
+        sql += " RETURNING id"
     with db().cursor() as cursor:
         # PyMySQL usa %s. Le pasamos los valores aparte para evitar inyección SQL.
         # No concatenes datos de formularios dentro del texto de una consulta.
         cursor.execute(sql.replace("?", "%s"), args)
         if write:
+            if postgres:
+                return cursor.fetchone()["id"] if returns_id else None
             return cursor.lastrowid
         if one:
             return cursor.fetchone()
@@ -52,6 +96,10 @@ def query(sql, args=(), one=False, write=False):
 def transaction():
     """Confirma una operación completa o revierte todos sus cambios."""
     connection = db()
+    if postgres_enabled():
+        with connection.transaction():
+            yield
+        return
     connection.begin()
     try:
         # yield ejecuta el bloque que escribió quien llamó a «with transaction()».

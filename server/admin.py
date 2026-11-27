@@ -3,7 +3,7 @@
 from urllib.parse import urlparse
 import re
 from flask import Blueprint, request, g
-from pymysql import IntegrityError
+from server.database import INTEGRITY_ERRORS
 from .passwords import hash_password
 from .database import query, transaction
 from .improvements import notify, notify_managers
@@ -63,7 +63,7 @@ def user_create():
             uid = query("INSERT INTO usuarios(name,email,password_hash,role,specialty,specialist_type,institution_id) VALUES(?,?,?,?,?,?,?)",
                         [name, email, hash_password(password), role, specialty if role == "especialista" else None, specialist_type, institution_id], write=True)
             audit("Cuenta de equipo creada", uid)
-    except IntegrityError:
+    except INTEGRITY_ERRORS:
         fail(409, "Ya existe una cuenta con ese correo.")
     return {"id": uid}, 201
 

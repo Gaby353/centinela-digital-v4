@@ -7,7 +7,8 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
 import filetype
-import pymysql
+from io import BytesIO
+from server.database import INTEGRITY_ERRORS, postgres_enabled
 from flask import Blueprint, request, session, current_app, send_file
 from .passwords import hash_password, verify_password
 from .database import query, transaction
@@ -83,7 +84,7 @@ def login_register():
                 write=True,
             )
         # La restricción UNIQUE del correo impide cuentas duplicadas incluso ante registros simultáneos.
-        except pymysql.IntegrityError:
+        except INTEGRITY_ERRORS:
             fail(409, "Ese correo ya está registrado.")
         return {"ok": True}, 201
     if payload.get("operation", "login") != "login":
@@ -264,14 +265,22 @@ def upload(report_id):
             )["n"]
             if count >= 5:
                 fail(422, "Máximo cinco evidencias por reporte.")
-            path.write_bytes(payload)
+            if not postgres_enabled():
+                path.write_bytes(payload)
             # Normaliza separadores y toma solo el último componente del nombre; se usa al descargar, no como ruta de almacenamiento.
             original = text(file.filename.replace("\\", "/").split("/")[-1], 255)
-            query(
-                "INSERT INTO archivos_privados(report_id,original_name,storage_name,mime,size_bytes) VALUES(?,?,?,?,?)",
-                [report_id, original, name, mime, len(payload)],
-                write=True,
-            )
+            if postgres_enabled():
+                query(
+                    "INSERT INTO archivos_privados(report_id,original_name,storage_name,mime,size_bytes,payload) VALUES(?,?,?,?,?,?)",
+                    [report_id, original, name, mime, len(payload), payload],
+                    write=True,
+                )
+            else:
+                query(
+                    "INSERT INTO archivos_privados(report_id,original_name,storage_name,mime,size_bytes) VALUES(?,?,?,?,?)",
+                    [report_id, original, name, mime, len(payload)],
+                    write=True,
+                )
     except Exception:
         # Si falla el registro en MySQL, elimina el archivo recién creado; missing_ok evita fallar si no llegó a escribirse.
         path.unlink(missing_ok=True)
@@ -435,11 +444,12 @@ def download(item_id):
         fail(404, "Archivo no encontrado.")
     report_access(file["report_id"], admin=True)
     path = Path(current_app.config["UPLOAD_DIR"]) / file["storage_name"]
-    if not path.is_file():
+    content = BytesIO(file["payload"]) if file.get("payload") is not None else path
+    if isinstance(content, Path) and not content.is_file():
         fail(404, "Archivo no disponible.")
     audit("Descarga de evidencia", item_id)
     return send_file(
-        path,
+        content,
         # Solicita descargar la evidencia como adjunto, en lugar de abrir su contenido dentro de la página.
         as_attachment=True,
         download_name=file["original_name"],
