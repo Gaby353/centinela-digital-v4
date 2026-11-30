@@ -173,6 +173,8 @@ def create_report():
     user = current_user()
     # Solo el booleano false solicita identificación; si el campo falta, el reporte se considera anónimo.
     anon = payload.get("anonymous", True) is not False
+    from .workflow import evaluate, save_assessment, automatic_referral
+    evaluation = evaluate(payload)
     # Reporte, clave, consentimiento e historial se guardan juntos.
     # Si falla una inserción, transaction deshace todas las de este bloque.
     with transaction():
@@ -185,7 +187,7 @@ def create_report():
                 zone,
                 text(payload.get("location"), 300),
                 day,
-                "Urgente" if payload.get("urgent") else "Media",
+                evaluation[2],
                 # Convierte True/False en 1/0 para la columna numérica de MySQL.
                 int(anon),
                 # None se guarda como NULL: un reporte anónimo no almacena el contacto enviado.
@@ -209,8 +211,10 @@ def create_report():
         event(
             report_id, "Reporte recibido", "Pendiente de revisión por administración."
         )
+        save_assessment(report_id, evaluation)
+        routed = automatic_referral(report_id, kind, evaluation[2], zone)
     session["last_report"] = time.time()
-    return {"id": report_id, "token": token, "status": "Nuevo"}, 201
+    return {"id": report_id, "token": token, "status": "Canalizado" if routed else "Nuevo", "risk": evaluation[2]}, 201
 
 
 @public.post("/track")
@@ -304,6 +308,8 @@ def cancel(report_id):
             [report_id],
             write=True,
         )
+        from .workflow import record_closure
+        record_closure(report_id, "Retirado por la persona reportante")
         event(report_id, "Reporte retirado", "Cierre solicitado antes de canalización.")
     return {"ok": True}
 

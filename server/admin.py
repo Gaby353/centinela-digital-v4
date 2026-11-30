@@ -131,6 +131,9 @@ def statistics():
     """20 GET /admin/stats: conteos reales, satisfacción y tareas vencidas."""
     return {
         # COUNT cuenta reportes; GROUP BY devuelve un conteo por estado en lugar de una fila por reporte.
+        "closures": query("SELECT COUNT(*) total FROM cierres_caso", one=True)["total"],
+        "risks": query("SELECT risk,COUNT(*) total FROM reportes GROUP BY risk"),
+        "lessons": query("SELECT report_id,lessons,created_at FROM cierres_caso WHERE lessons<>'' ORDER BY created_at DESC LIMIT 50"),
         "statuses": query("SELECT status,COUNT(*) total FROM reportes GROUP BY status"),
         "types": query("SELECT type,COUNT(*) total FROM reportes GROUP BY type"),
         "urgent": query(
@@ -164,6 +167,7 @@ def update_report(report_id):
     status = text(payload.get("status"))
     risk = text(payload.get("risk"))
     action = text(payload.get("action"), 500)
+    lessons = text(payload.get("lessons"), 2000)
     if payload.get("due") and not valid_date(payload["due"]):
         fail(422, "Indica una fecha de seguimiento válida.")
     if (
@@ -188,6 +192,9 @@ def update_report(report_id):
             ],
             write=True,
         )
+        if status == "Cerrado" and report["status"] != "Cerrado":
+            from .workflow import record_closure
+            record_closure(report_id, action, lessons, g.user["id"])
         event(report_id, status, action, g.user["id"])
         audit("Actualización de caso", report_id)
     return {"ok": True}
@@ -217,6 +224,9 @@ def note(report_id):
             [report_id, g.user["id"], description],
             write=True,
         )
+        report = query("SELECT specialist_id FROM reportes WHERE id=?", [report_id], one=True)
+        if report["specialist_id"] != g.user["id"]:
+            notify(report["specialist_id"], report_id, "Hay una nueva nota interna en tu caso asignado.")
         audit("notes", report_id)
     return {"ok": True}, 201
 

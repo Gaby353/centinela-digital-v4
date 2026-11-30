@@ -1,0 +1,18 @@
+const { PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
+import fs from 'node:fs';
+const db = new PGlite();
+const root = process.cwd();
+await db.exec(fs.readFileSync(root + '/database/postgres.sql', 'utf8'));
+await db.exec(fs.readFileSync(root + '/database/workflow.sql', 'utf8'));
+await db.exec(fs.readFileSync(root + '/database/postgres.sql', 'utf8'));
+await db.exec(fs.readFileSync(root + '/database/workflow.sql', 'utf8'));
+await db.query("INSERT INTO usuarios(name,email,password_hash,role) VALUES($1,$2,$3,'admin')", ['Admin','test@example.test','hash']);
+await db.query("INSERT INTO reportes(id,type,title,zone,report_date,description) VALUES('CD-TEST','Digital','Prueba','Prueba','2026-01-01','Descripción')");
+await db.query("INSERT INTO evaluaciones_caso(report_id,answers,risk,indicators,latitude,longitude) VALUES($1,$2,$3,$4,$5,$6)", ['CD-TEST','{}','Alta','[]',19.4,-98.9]);
+await db.query("INSERT INTO cierres_caso(id,report_id,result,lessons,actor_id) VALUES($1,$2,$3,$4,$5)", ['close-test','CD-TEST','Cierre','Lección',1]);
+await db.query("INSERT INTO instituciones(name,phone,region,service,source_url,verified_at) VALUES('Prueba','','Prueba','Prueba','https://example.test','2026-01-01')");
+await db.query("INSERT INTO reglas_canalizacion(id,name,case_type,risk,zone,institution_id,priority,actor_id) VALUES('rule-test','Prueba','Digital','Alta','',1,1,1)");
+const result = await db.query("SELECT r.*,i.name institution_name FROM reglas_canalizacion r JOIN instituciones i ON i.id=r.institution_id JOIN usuarios u ON u.id=r.actor_id WHERE r.active=1 AND i.active=1 AND u.active=1 AND u.role IN ('admin','moderador') AND (r.case_type='' OR r.case_type=$1) AND (r.risk='' OR r.risk=$2) AND (r.zone='' OR r.zone=$3) ORDER BY r.priority,r.id LIMIT 1", ['Digital','Alta','Prueba']);
+if (result.rows.length !== 1) throw Error('Regla no encontrada');
+console.log('PostgreSQL/PGlite: esquema, migración repetida, evaluación, selección de regla y cierre correctos.');
+await db.close();

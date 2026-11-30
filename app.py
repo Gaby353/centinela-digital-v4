@@ -166,6 +166,9 @@ def create_app(test_config=None):
     from server.materials import materials
     from server.improvements import improvements
 
+    from server.workflow import workflow
+
+    app.register_blueprint(workflow, url_prefix="/api")
     app.register_blueprint(public, url_prefix="/api")
     app.register_blueprint(admin, url_prefix="/api")
     app.register_blueprint(materials)

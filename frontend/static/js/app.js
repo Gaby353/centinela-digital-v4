@@ -195,6 +195,10 @@ async function submitHandler(e) {
       await api(`/reports/${state.tracked.id}/files`, "POST", fd);
       toast("Evidencia guardada.");
       await showTracked(state.tracked.id, state.trackToken);
+    } else if (f.id === "case-files") {
+      await api(`/reports/${state.adminReport.id}/files`, "POST", new FormData(f));
+      toast("Evidencia guardada en el expediente.");
+      render();
     } else if (f.id === "feedback-form") {
       await api(`/reports/${state.tracked.id}/feedback`, "POST", {
         ...d,
@@ -248,6 +252,10 @@ async function submitHandler(e) {
       }[f.id];
       await api(`/admin/reports/${state.adminReport.id}/${action}`, "POST", d);
       toast("Registro guardado.");
+      render();
+    } else if (f.id === "routing-rule-form") {
+      await api("/admin/routing-rules", "POST", {...d, institution_id: Number(d.institution_id), priority: Number(d.priority)});
+      toast("Regla creada. Se aplicará a nuevos reportes.");
       render();
     } else if (f.id === "assignment-form") {
       await api(`/admin/reports/${state.adminReport.id}/assignment`, "PATCH", {specialist_id: d.specialist_id ? Number(d.specialist_id) : null});
@@ -374,7 +382,38 @@ document.addEventListener("click", async (e) => {
       });
       render();
     }
+    if (b.dataset.routingRule) {
+      b.disabled = true;
+      try {
+        await api(`/admin/routing-rules/${b.dataset.routingRule}`, "PATCH", {active: b.dataset.active === "1"});
+        await render();
+      } finally { b.disabled = false; }
+    }
     const a = b.dataset.action;
+    if (a === "clear-location") {
+      const form = b.closest("form");
+      form.elements.latitude.value = "";
+      form.elements.longitude.value = "";
+      document.getElementById("location-status").textContent = "Coordenadas eliminadas.";
+    }
+    if (a === "incident-location") {
+      const form = b.closest("form");
+      const message = document.getElementById("location-status");
+      if (!navigator.geolocation || !window.isSecureContext) throw Error("La ubicación requiere HTTPS y permiso del navegador. Puedes indicar coordenadas manualmente.");
+      b.disabled = true;
+      message.textContent = "Solicitando ubicación…";
+      navigator.geolocation.getCurrentPosition(position => {
+        if (form.isConnected) {
+          form.elements.latitude.value = position.coords.latitude.toFixed(7);
+          form.elements.longitude.value = position.coords.longitude.toFixed(7);
+          message.textContent = "Confirma que esta ubicación corresponde al incidente antes de enviar.";
+        }
+        b.disabled = false;
+      }, () => {
+        message.textContent = "No se obtuvo la ubicación. Puedes escribirla manualmente o continuar sin coordenadas.";
+        b.disabled = false;
+      }, {enableHighAccuracy: false, timeout: 10000, maximumAge: 0});
+    }
     if (a === "accept-case") {
       b.disabled = true;
       try {

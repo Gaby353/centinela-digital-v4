@@ -1,3 +1,4 @@
+import { assessmentForm, locationFields, questions } from "./workflow.js";
 import { passwordForm } from "./work-tools.js";
 // Pantallas públicas: inicio, reporte, seguimiento, ayuda y acceso opcional.
 import { securityMap } from "./security-map.js";
@@ -101,7 +102,7 @@ function reportForm() {
     </ol>
     <div class="two-col">
       <form id="report-form" class="card">
-        ${/* Ternario encadenado: selecciona tipo, ubicación o descripción según el paso; no envía datos todavía. */ state.step === 1 ? `<h2>¿Qué situación quieres reportar?</h2><p class="muted">Elige la opción que más se acerque. Si tienes dudas, selecciona «Otra / No lo sé».</p><div class="category-grid">${types.map((t) => `<label class="category"><input type="radio" name="type" value="${t}" required ${d.type === t ? "checked" : ""}>${t}</label>`).join("")}</div><label class="check"><input type="checkbox" name="urgent" ${d.urgent ? "checked" : ""}>¿Hay peligro inmediato o la situación sigue ocurriendo?</label><div class="notice warning">Si estás en peligro inmediato, llama al <a href="tel:911"><b>911</b></a>. Este reporte no activa una respuesta de emergencia.</div>` : state.step === 2 ? `<h2>¿Dónde y cuándo ocurrió?</h2><p class="muted">Una ubicación general es suficiente. La dirección exacta es opcional.</p><div class="field-grid"><label>Estado<input value="Estado de México" readonly></label><label>Municipio<input name="zone" value="${esc(d.zone)}" required maxlength="120" placeholder="Ej. Chimalhuacán"></label><label>Fecha del suceso<input type="date" name="date" value="${esc(d.date)}" max="${localDate()}" required></label><label>Zona o referencia (opcional)<input name="location" value="${esc(d.location || "")}" maxlength="300" placeholder="Colonia o lugar de referencia"></label></div>` : `<h2>Cuéntanos qué sucedió</h2><label>Descripción de la situación<textarea name="description" required minlength="20" maxlength="12000" placeholder="Describe qué ocurrió. Evita incluir datos que no sean necesarios.">${esc(d.description)}</textarea></label><label class="check"><input type="checkbox" name="anonymous" ${d.anonymous ? "checked" : ""}>Enviar sin datos personales (no se vincula a tu cuenta).</label><div id="contact-field" ${d.anonymous ? "hidden" : ""}><label>Medio de contacto seguro (opcional)<input name="contact" value="${esc(d.contact || "")}" maxlength="300" placeholder="Indica solo un medio seguro para ti"></label>${/* La cuenta habilita herramientas opcionales, nunca el permiso para enviar el reporte. */ state.user ? "<small>El reporte identificado se mostrará en «Mis reportes».</small>" : "<small>Puedes proporcionar contacto sin crear una cuenta.</small>"}</div><label>Evidencias (opcionales)<input type="file" id="files" multiple accept=".jpg,.jpeg,.png,.pdf,.mp3,.wav,.mp4"></label><small>Hasta 5 archivos de 15 MB cada uno: JPG, PNG, PDF, MP3, WAV o MP4. Compartir evidencia no es obligatorio. Revisa que los archivos no revelen datos personales que quieras reservar.</small><p id="file-list" class="muted">${/* map escapa cada nombre; join separa los archivos seleccionados con comas. */ state.files.map((f) => esc(f.name)).join(", ")}</p><div class="notice">Resumen: ${esc(d.type)} · ${esc(d.zone)} · ${esc(d.date)}. Puedes volver para corregirlo.</div><label class="check"><input name="consent" type="checkbox" required ${d.consent ? "checked" : ""}><span>He leído el <a href="#privacidad" target="_blank">aviso de privacidad</a> y acepto que el reporte se guarde para su revisión. Entiendo que no es una denuncia oficial.</span></label>`}${errors()}
+        ${/* Ternario encadenado: selecciona tipo, ubicación o descripción según el paso; no envía datos todavía. */ state.step === 1 ? `<h2>¿Qué situación quieres reportar?</h2><p class="muted">Elige la opción que más se acerque. Si tienes dudas, selecciona «Otra / No lo sé».</p><div class="category-grid">${types.map((t) => `<label class="category"><input type="radio" name="type" value="${t}" required ${d.type === t ? "checked" : ""}>${t}</label>`).join("")}</div><label class="check"><input type="checkbox" name="urgent" ${d.urgent ? "checked" : ""}>¿Hay peligro inmediato o la situación sigue ocurriendo?</label>${assessmentForm(d)}<div class="notice warning">Si estás en peligro inmediato, llama al <a href="tel:911"><b>911</b></a>. Este reporte no activa una respuesta de emergencia.</div>` : state.step === 2 ? `<h2>¿Dónde y cuándo ocurrió?</h2><p class="muted">Una ubicación general es suficiente. La dirección exacta es opcional.</p><div class="field-grid"><label>Estado<input value="Estado de México" readonly></label><label>Municipio<input name="zone" value="${esc(d.zone)}" required maxlength="120" placeholder="Ej. Chimalhuacán"></label><label>Fecha del suceso<input type="date" name="date" value="${esc(d.date)}" max="${localDate()}" required></label><label>Zona o referencia (opcional)<input name="location" value="${esc(d.location || "")}" maxlength="300" placeholder="Colonia o lugar de referencia"></label></div>${locationFields(d)}` : `<h2>Cuéntanos qué sucedió</h2><label>Descripción de la situación<textarea name="description" required minlength="20" maxlength="12000" placeholder="Describe qué ocurrió. Evita incluir datos que no sean necesarios.">${esc(d.description)}</textarea></label><label class="check"><input type="checkbox" name="anonymous" ${d.anonymous ? "checked" : ""}>Enviar sin datos personales (no se vincula a tu cuenta).</label><div id="contact-field" ${d.anonymous ? "hidden" : ""}><label>Medio de contacto seguro (opcional)<input name="contact" value="${esc(d.contact || "")}" maxlength="300" placeholder="Indica solo un medio seguro para ti"></label>${/* La cuenta habilita herramientas opcionales, nunca el permiso para enviar el reporte. */ state.user ? "<small>El reporte identificado se mostrará en «Mis reportes».</small>" : "<small>Puedes proporcionar contacto sin crear una cuenta.</small>"}</div><label>Evidencias (opcionales)<input type="file" id="files" multiple accept=".jpg,.jpeg,.png,.pdf,.mp3,.wav,.mp4"></label><small>Hasta 5 archivos de 15 MB cada uno: JPG, PNG, PDF, MP3, WAV o MP4. Compartir evidencia no es obligatorio. Revisa que los archivos no revelen datos personales que quieras reservar.</small><p id="file-list" class="muted">${/* map escapa cada nombre; join separa los archivos seleccionados con comas. */ state.files.map((f) => esc(f.name)).join(", ")}</p><div class="notice">Resumen: ${esc(d.type)} · ${esc(d.zone)} · ${esc(d.date)}. Puedes volver para corregirlo.</div><label class="check"><input name="consent" type="checkbox" required ${d.consent ? "checked" : ""}><span>He leído el <a href="#privacidad" target="_blank">aviso de privacidad</a> y acepto que el reporte se guarde para su revisión. Entiendo que no es una denuncia oficial.</span></label>`}${errors()}
         <div class="form-actions">
           <div>
             ${/* Muestra Volver únicamente después del primer paso. */ state.step > 1 ? '<button class="btn secondary" type="button" data-action="report-back">← Volver</button>' : ""}${state.user ? '<button class="text-button" type="button" data-action="save-draft">Guardar borrador</button>' : ""}
@@ -142,7 +143,15 @@ function captureDraft() {
   // Mezcla esos campos en el borrador existente: conserva los valores de los otros pasos que ahora no están en pantalla.
   Object.assign(state.draft, d);
   // checked devuelve true/false; FormData no produce por sí solo los booleanos que exige la API.
-  if (state.step === 1) state.draft.urgent = f.elements.urgent.checked;
+  if (state.step === 1) {
+    state.draft.urgent = f.elements.urgent.checked;
+    state.draft.assessment = Object.fromEntries(Object.keys(questions).map(key => [key, f.elements[`assessment_${key}`].checked]));
+    Object.keys(questions).forEach(key => delete state.draft[`assessment_${key}`]);
+  }
+  if (state.step === 2) {
+    state.draft.latitude = d.latitude === "" ? null : Number(d.latitude);
+    state.draft.longitude = d.longitude === "" ? null : Number(d.longitude);
+  }
   if (state.step === 3) {
     state.draft.anonymous = f.elements.anonymous.checked;
     state.draft.consent = f.elements.consent.checked;
@@ -159,7 +168,7 @@ function receipt() {
   return /* HTML */ `<div class="container receipt">
     <div class="card">
       <div class="success-icon">✓</div>
-      <h1>Tu reporte fue recibido.</h1>
+      <h1>Tu reporte fue recibido.</h1><p>Prioridad inicial: ${esc(r.risk || "Pendiente de evaluación")} · Estado: ${esc(r.status)}</p>
       <p>Se guardó en Centinela Digital y está pendiente de revisión.</p>
       <div class="receipt-code">
         <small>FOLIO</small><b>${esc(r.id)}</b><br /><small
@@ -274,7 +283,7 @@ function login(register = false, admin = false) {
         data-admin="${admin}"
       >
         <h2>
-          ${register ? "Crear una cuenta" : admin ? "Acceso del equipo de atención" : "Iniciar sesión"}
+          ${register ? "Crear una cuenta" : "Iniciar sesión"}
         </h2>
         <p class="muted">
           ${register ? "Solo para funciones adicionales." : "Introduce los datos de tu cuenta."}
@@ -298,6 +307,7 @@ function login(register = false, admin = false) {
         <div class="actions">
           <button class="btn">${register ? "Crear cuenta" : "Entrar"}</button>
         </div>
+        ${!register ? "<p>Ciudadanía, especialistas y administración ingresan con su correo y contraseña desde cualquier computadora.</p>" : ""}
         ${!admin ? `<p>${register ? '¿Ya tienes cuenta? <a href="#login">Inicia sesión</a>' : '¿No tienes cuenta? <a href="#registro">Regístrate</a>'}</p>` : ""}<a
           href="#recuperar"
           >Necesito recuperar mi acceso →</a
