@@ -1,5 +1,6 @@
 """Seguridad, validación y composición de expedientes compartidas por las rutas."""
 
+import json
 import hashlib
 import hmac
 import re
@@ -189,6 +190,16 @@ def report_detail(report, admin=False):
         "SELECT id,original_name,mime,size_bytes FROM archivos_privados WHERE report_id=?",
         [rid],
     )
+    assessment = query("SELECT * FROM evaluaciones_caso WHERE report_id=?", [rid], one=True)
+    if assessment:
+        assessment["answers"] = json.loads(assessment["answers"])
+        assessment["indicators"] = json.loads(assessment["indicators"])
+    report["assessment"] = assessment
+    closures = query("SELECT result,lessons,created_at FROM cierres_caso WHERE report_id=? ORDER BY created_at,id", [rid])
+    if not admin:
+        for closure in closures:
+            closure.pop("lessons", None)
+    report["closures"] = closures
     if admin:
         report["notes"] = query(
             "SELECT n.*,u.name FROM notas_caso n JOIN usuarios u ON u.id=n.actor_id WHERE report_id=? ORDER BY n.id DESC",

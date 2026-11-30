@@ -98,6 +98,8 @@ def initialize():
             if not cursor.fetchone():
                 cursor.execute("INSERT INTO instituciones(name,phone,region,service,source_url,verified_at,address,location_key) VALUES(%s,'',%s,%s,%s,'2026-11-24',%s,%s)", [location["name"], location["municipality"], location["service"], location["source"], location["address"], location["id"]])
     connection.close()
+    initialize_workflow()
+    bootstrap_administrator()
     print("Base preparada:", name)
 
 
@@ -135,7 +137,35 @@ def initialize_postgres():
                     [location["name"], location["municipality"], location["service"],
                      location["source"], location["address"], location["id"]],
                 )
+    initialize_workflow()
+    bootstrap_administrator()
     print("Base PostgreSQL preparada.")
+
+def initialize_workflow():
+    for statement in (ROOT / "database/workflow.sql").read_text("utf8").split(";"):
+        if statement.strip():
+            query(statement, write=True)
+
+
+def bootstrap_administrator():
+    """Crea una cuenta alojada una sola vez; nunca cambia credenciales existentes."""
+    email = os.getenv("ADMIN_EMAIL", "").strip().lower()
+    password = os.getenv("ADMIN_PASSWORD", "")
+    if not email and not password:
+        return
+    if not valid_email(email):
+        raise ValueError("ADMIN_EMAIL debe ser un correo válido.")
+    existing = query("SELECT role FROM usuarios WHERE email=?", [email], one=True)
+    if existing:
+        if existing["role"] != "admin":
+            raise ValueError("La cuenta configurada ya existe sin rol admin. Usa manage.py admin para autorizar el cambio.")
+        return
+    if not 12 <= len(password) <= 128:
+        raise ValueError("ADMIN_PASSWORD (12 a 128 caracteres) es necesario para crear la cuenta.")
+    query("INSERT INTO usuarios(name,email,password_hash,role,active) VALUES(?,?,?,'admin',1)",
+          [os.getenv("ADMIN_NAME", "Administración")[:120], email, hash_password(password)], write=True)
+    print("Administrador alojado creado. Puede iniciar sesión desde cualquier navegador.")
+
 
 def administrator():
     """Pide credenciales en terminal; la contraseña se oculta y solo se almacena su hash."""
