@@ -1,5 +1,6 @@
 // Punto de entrada: navegación, eventos de formularios e inicio de la aplicación.
 import { bindSecurityMap } from "./views/security-map.js";
+import { violenceMeter } from "./views/violence-meter.js";
 import { workSummary } from "./views/work-tools.js";
 import {
   $,
@@ -59,6 +60,8 @@ async function render() {
       html = login(page === "registro", page === "admin-login");
     else if (page === "directorio") html = directory();
     else if (page === "prevencion") html = prevention();
+    else if (page === "violentometro" || page === "violentometro/en")
+      html = violenceMeter(page.endsWith("/en") ? "en" : "es");
     else if (page === "materiales") html = await materials();
     else if (page === "ayuda") html = help();
     else if (page === "privacidad") html = privacy();
